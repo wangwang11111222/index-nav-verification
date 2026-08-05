@@ -2,12 +2,12 @@
 QDII基金实际股票仓位计算工具 v2
 ==============================
 数据来源：天天基金网 fundf10.eastmoney.com
-接口：FundArchivesDatas.aspx?type=zcpz  →  资产配置（股票/债券/现金/其他）
-      FundArchivesDatas.aspx?type=jjcc  →  持仓明细（联接基金穿透用）
+接口：FundArchivesDatas.aspx?type=zcpz  �? 资产配置（股�?债券/现金/其他�?
+      FundArchivesDatas.aspx?type=jjcc  �? 持仓明细（联接基金穿透用�?
 
-核心逻辑：
-- direct（直接持股型 ETF/LOF）：直接读 zcpz 里的"股票"占比
-- feeder（场外联接/FOF）：读 jjcc 找持有的底层ETF比例，再乘以底层ETF自身股票占比
+核心逻辑�?
+- direct（直接持股型 ETF/LOF）：直接�?zcpz 里的"股票"占比
+- feeder（场外联�?FOF）：�?jjcc 找持有的底层ETF比例，再乘以底层ETF自身股票占比
 
 安装依赖：pip install akshare requests demjson3 beautifulsoup4 lxml pandas
 """
@@ -35,7 +35,7 @@ FUND_LIST = [
     {"code": "159655", "name": "华夏标普ETF",            "series": "标普500",     "type": "direct"},
     {"code": "159612", "name": "国泰标普500ETF",         "series": "标普500",     "type": "direct"},
     {"code": "513650", "name": "南方标普500ETF",         "series": "标普500",     "type": "direct"},
-    {"code": "161125", "name": "易方达标普500LOF",       "series": "标普500",     "type": "direct"},
+    {"code": "161125", "name": "易方达标�?00LOF",       "series": "标普500",     "type": "direct"},
 
     # ── 纳斯达克100 ───────────────────────────────────────────────────────────
     {"code": "513100", "name": "国泰纳指ETF",            "series": "纳斯达克100", "type": "direct"},
@@ -44,12 +44,12 @@ FUND_LIST = [
     {"code": "513390", "name": "博时纳指100ETF",         "series": "纳斯达克100", "type": "direct"},
     {"code": "159941", "name": "广发纳指ETF",            "series": "纳斯达克100", "type": "direct"},
     {"code": "159659", "name": "招商纳斯达克100ETF",     "series": "纳斯达克100", "type": "direct"},
-    {"code": "159660", "name": "汇添富纳指100ETF",       "series": "纳斯达克100", "type": "direct"},
+    {"code": "159660", "name": "汇添富纳�?00ETF",       "series": "纳斯达克100", "type": "direct"},
     {"code": "159696", "name": "易方达纳指ETF",          "series": "纳斯达克100", "type": "direct"},
     {"code": "513870", "name": "富国纳指ETF",            "series": "纳斯达克100", "type": "direct"},
     {"code": "159632", "name": "华安纳斯达克ETF",        "series": "纳斯达克100", "type": "direct"},
-    {"code": "161130", "name": "易方达纳斯达克100LOF",   "series": "纳斯达克100", "type": "direct"},
-    # 联接基金（穿透到底层ETF）
+    {"code": "161130", "name": "易方达纳斯达�?00LOF",   "series": "纳斯达克100", "type": "direct"},
+    # 联接基金（穿透到底层ETF�?
     {"code": "270042", "name": "广发纳指100ETF联接A",   "series": "纳斯达克100", "type": "feeder", "underlying_etf": "159941"},
     {"code": "016055", "name": "博时纳指100联接A",       "series": "纳斯达克100", "type": "feeder", "underlying_etf": "513390"},
 
@@ -62,7 +62,7 @@ FUND_LIST = [
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 核心：抓取资产配置（股票仓位%）
+# 核心：抓取资产配置（股票仓位%�?
 # ──────────────────────────────────────────────────────────────────────────────
 
 HEADERS = {
@@ -74,9 +74,9 @@ HEADERS = {
 
 def fetch_zcpz(fund_code: str) -> pd.DataFrame:
     """
-    抓取天天基金 zcpz（资产配置）接口。
+    抓取天天基金 zcpz（资产配置）接口�?
     返回 DataFrame，列：报告期 | 股票% | 债券% | 现金% | 其他%
-    每行对应一个报告期（季度末/半年末/年末）。
+    每行对应一个报告期（季度末/半年�?年末）�?
     """
     url = "https://fundf10.eastmoney.com/FundArchivesDatas.aspx"
     params = {"type": "zcpz", "code": fund_code, "rt": "0.12345"}
@@ -104,7 +104,7 @@ def fetch_zcpz(fund_code: str) -> pd.DataFrame:
             cols = [td.get_text(strip=True) for td in row.find_all("td")]
             if len(cols) < 5:
                 continue
-            # 列顺序：报告期 | 股票 | 债券 | 现金 | 其他 | ...
+            # 列顺序：报告�?| 股票 | 债券 | 现金 | 其他 | ...
             period = cols[0]
             def parse_pct(s):
                 s = s.replace("%", "").replace("--", "0").strip()
@@ -113,7 +113,7 @@ def fetch_zcpz(fund_code: str) -> pd.DataFrame:
                 except:
                     return 0.0
             records.append({
-                "报告期":   period,
+                "报告�?:   period,
                 "股票%":   parse_pct(cols[1]),
                 "债券%":   parse_pct(cols[2]),
                 "现金%":   parse_pct(cols[3]),
@@ -123,14 +123,14 @@ def fetch_zcpz(fund_code: str) -> pd.DataFrame:
         return pd.DataFrame(records)
 
     except Exception as e:
-        print(f"    ⚠ zcpz {fund_code} 失败: {e}")
+        print(f"    �?zcpz {fund_code} 失败: {e}")
         return pd.DataFrame()
 
 
 def fetch_etf_hold_pct_in_feeder(feeder_code: str, etf_code: str, year: str) -> dict:
     """
-    从联接基金的持仓明细（jjcc）里，找它持有 underlying ETF 的比例。
-    返回 {报告期字符串: 持有ETF占净值%}
+    从联接基金的持仓明细（jjcc）里，找它持�?underlying ETF 的比例�?
+    返回 {报告期字符串: 持有ETF占净�?}
     """
     import akshare as ak
     try:
@@ -139,27 +139,27 @@ def fetch_etf_hold_pct_in_feeder(feeder_code: str, etf_code: str, year: str) -> 
             return {}
         result = {}
         for quarter, grp in df.groupby("季度"):
-            # 在持仓里找 underlying ETF 代码
+            # 在持仓里�?underlying ETF 代码
             etf_rows = grp[grp["股票代码"].astype(str).str.contains(etf_code, na=False)]
             if not etf_rows.empty:
-                pct = etf_rows["占净值比例"].apply(
+                pct = etf_rows["占净值比�?].apply(
                     lambda x: float(str(x).replace("%", "")) if pd.notna(x) else 0.0
                 ).sum()
             else:
-                # 联接基金通常85-95%持ETF，若季报未单独披露则用全部股票仓位近似
-                pct = grp["占净值比例"].apply(
+                # 联接基金通常85-95%持ETF，若季报未单独披露则用全部股票仓位近�?
+                pct = grp["占净值比�?].apply(
                     lambda x: float(str(x).replace("%", "")) if pd.notna(x) else 0.0
                 ).sum()
             result[quarter] = pct
         time.sleep(0.5)
         return result
     except Exception as e:
-        print(f"    ⚠ feeder jjcc {feeder_code} 失败: {e}")
+        print(f"    �?feeder jjcc {feeder_code} 失败: {e}")
         return {}
 
 
 def period_to_quarter_label(period: str) -> str:
-    """把 '2024-03-31' 类日期转为 '2024Q1' 这样的标签"""
+    """�?'2024-03-31' 类日期转�?'2024Q1' 这样的标�?""
     m = re.search(r'(\d{4})[-年](\d{1,2})', period)
     if not m:
         return period
@@ -169,7 +169,7 @@ def period_to_quarter_label(period: str) -> str:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 主流程
+# 主流�?
 # ──────────────────────────────────────────────────────────────────────────────
 
 def main(year: str = "2024"):
@@ -192,54 +192,54 @@ def main(year: str = "2024"):
         if ftype == "direct":
             df = fetch_zcpz(code)
             if df.empty:
-                print(f"    ✗ 无数据")
+                print(f"    �?无数�?)
                 continue
             # 过滤本年数据
-            df_year = df[df["报告期"].str.contains(year, na=False)]
+            df_year = df[df["报告�?].str.contains(year, na=False)]
             if df_year.empty:
-                df_year = df.head(4)  # fallback 取最新4条
+                df_year = df.head(4)  # fallback 取最�?�?
             for _, row in df_year.iterrows():
                 records.append({
                     "系列":      series,
                     "基金代码":  code,
                     "基金名称":  name,
                     "类型":      ftype,
-                    "报告期":    row["报告期"],
-                    "季度标签":  period_to_quarter_label(row["报告期"]),
+                    "报告�?:    row["报告�?],
+                    "季度标签":  period_to_quarter_label(row["报告�?]),
                     "股票仓位%": row["股票%"],
                     "现金%":     row["现金%"],
                     "其他%":     row["其他%"],
                 })
 
-        else:  # feeder：穿透计算
+        else:  # feeder：穿透计�?
             underlying = fund.get("underlying_etf", "")
 
             # 获取底层ETF的zcpz
             if underlying not in etf_zcpz_cache:
-                print(f"    → 拉底层ETF {underlying} zcpz...")
+                print(f"    �?拉底层ETF {underlying} zcpz...")
                 etf_zcpz_cache[underlying] = fetch_zcpz(underlying)
             etf_df = etf_zcpz_cache[underlying]
 
             if etf_df.empty:
-                print(f"    ✗ 底层ETF {underlying} 无数据，跳过")
+                print(f"    �?底层ETF {underlying} 无数据，跳过")
                 continue
 
-            # feeder自身zcpz（持有ETF的比例在"股票%"列体现，因ETF被算作"股票"）
+            # feeder自身zcpz（持有ETF的比例在"股票%"列体现，因ETF被算�?股票"�?
             feeder_df = fetch_zcpz(code)
 
-            # 同时拉 jjcc 明细，精确获取持有ETF的比例
+            # 同时�?jjcc 明细，精确获取持有ETF的比�?
             etf_hold_pcts = fetch_etf_hold_pct_in_feeder(code, underlying, year)
 
-            # 对每个报告期做穿透
-            etf_year_df = etf_df[etf_df["报告期"].str.contains(year, na=False)]
+            # 对每个报告期做穿�?
+            etf_year_df = etf_df[etf_df["报告�?].str.contains(year, na=False)]
             if etf_year_df.empty:
                 etf_year_df = etf_df.head(4)
 
             for _, etf_row in etf_year_df.iterrows():
-                period = etf_row["报告期"]
+                period = etf_row["报告�?]
                 etf_stock_pct = etf_row["股票%"]  # 底层ETF自身股票仓位
 
-                # 找联接基金在该期持有该ETF的比例
+                # 找联接基金在该期持有该ETF的比�?
                 ql = period_to_quarter_label(period)
                 hold_pct = None
                 for k, v in etf_hold_pcts.items():
@@ -249,10 +249,10 @@ def main(year: str = "2024"):
                 if hold_pct is None:
                     # 用feeder自身zcpz里的"股票%"作为持有ETF比例
                     if not feeder_df.empty:
-                        feeder_row = feeder_df[feeder_df["报告期"].str.contains(period[:7], na=False)]
+                        feeder_row = feeder_df[feeder_df["报告�?].str.contains(period[:7], na=False)]
                         hold_pct = feeder_row["股票%"].iloc[0] if not feeder_row.empty else 90.0
                     else:
-                        hold_pct = 90.0  # 联接基金典型值
+                        hold_pct = 90.0  # 联接基金典型�?
 
                 actual_stock_pct = round(hold_pct * etf_stock_pct / 100, 2)
                 records.append({
@@ -260,7 +260,7 @@ def main(year: str = "2024"):
                     "基金代码":  code,
                     "基金名称":  name,
                     "类型":      f"feeder→{underlying}",
-                    "报告期":    period,
+                    "报告�?:    period,
                     "季度标签":  ql,
                     "股票仓位%": actual_stock_pct,
                     "现金%":     None,
@@ -270,18 +270,18 @@ def main(year: str = "2024"):
                 })
 
     if not records:
-        print("⚠ 未获取到任何数据")
+        print("�?未获取到任何数据")
         return
 
     df_all = pd.DataFrame(records)
 
     # ── 打印结果 ──────────────────────────────────────────────────────────────
     print(f"\n{'='*65}")
-    print("  各基金季度股票实际仓位（资产配置口径，含现金拖累）")
+    print("  各基金季度股票实际仓位（资产配置口径，含现金拖累�?)
     print(f"{'='*65}")
 
     for series, grp in df_all.groupby("系列"):
-        print(f"\n【{series}】")
+        print(f"\n【{series}�?)
         pivot = grp.pivot_table(
             index=["基金代码", "基金名称"],
             columns="季度标签",
@@ -290,16 +290,16 @@ def main(year: str = "2024"):
         )
         print(pivot.to_string())
 
-    # ── 平均值 ────────────────────────────────────────────────────────────────
+    # ── 平均�?────────────────────────────────────────────────────────────────
     print(f"\n{'='*65}")
-    print("  各系列平均股票仓位%（等权）")
+    print("  各系列平均股票仓�?（等权）")
     print(f"{'='*65}")
     avg = df_all.groupby(["系列", "季度标签"])["股票仓位%"].mean().round(2)
     print(avg.unstack().to_string())
 
     # ── 现金拖累 ──────────────────────────────────────────────────────────────
     print(f"\n{'='*65}")
-    print("  各基金平均现金拖累（100% - 股票仓位%）")
+    print("  各基金平均现金拖累（100% - 股票仓位%�?)
     print(f"{'='*65}")
     drag = df_all.copy()
     drag["现金拖累%"] = 100.0 - drag["股票仓位%"]
@@ -309,7 +309,7 @@ def main(year: str = "2024"):
     # ── 导出 ──────────────────────────────────────────────────────────────────
     out_path = f"qdii_stock_ratios_v2_{year}.csv"
     df_all.to_csv(out_path, index=False, encoding="utf-8-sig")
-    print(f"\n✅ 已保存: {out_path}")
+    print(f"\n�?已保�? {out_path}")
 
     return df_all
 

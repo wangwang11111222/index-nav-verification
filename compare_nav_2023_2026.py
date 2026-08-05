@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """
-对比 513390（博时纳斯达克100ETF）和 161128（易方达标普信息科技LOF）
-单位净值涨幅 + 按季度拆解。
-
+对比 513390（博时纳斯达�?00ETF）和 161128（易方达标普信息科技LOF�?单位净值涨�?+ 按季度拆解�?
 依赖：pip install requests pandas lxml
 运行：python compare_nav_2023_2026.py
 """
@@ -60,9 +58,9 @@ def fetch_nav(code: str, start: str, end: str) -> pd.DataFrame | None:
                     total_pages   = int(pm.group(1)) if pm else 1
                     total_records = int(rm.group(1)) if rm else 0
                     if total_records == 0:
-                        print(f"  [{code}] 无数据返回")
+                        print(f"  [{code}] 无数据返�?)
                         return None
-                    print(f"  [{code}] 共 {total_records} 条，{total_pages} 页")
+                    print(f"  [{code}] �?{total_records} 条，{total_pages} �?)
 
                 cm = re.search(r'content:"(.*?)"', text)
                 if not cm or "<td>" not in cm.group(1):
@@ -75,12 +73,12 @@ def fetch_nav(code: str, start: str, end: str) -> pd.DataFrame | None:
                 raw = dfs[0]
                 second_col = str(raw.columns[1]) if len(raw.columns) >= 2 else ""
                 df = pd.DataFrame({"日期": raw.iloc[:, 0]})
-                df["单位净值"] = pd.to_numeric(raw.iloc[:, 1], errors="coerce") \
-                    if second_col == "单位净值" else pd.NA
+                df["单位净�?] = pd.to_numeric(raw.iloc[:, 1], errors="coerce") \
+                    if second_col == "单位净�? else pd.NA
                 all_rows.append(df)
 
             except Exception as e:
-                print(f"  [{code}] 第{page}页出错: {e}")
+                print(f"  [{code}] 第{page}页出�? {e}")
                 break
 
             page += 1
@@ -94,31 +92,31 @@ def fetch_nav(code: str, start: str, end: str) -> pd.DataFrame | None:
         result["日期"].astype(str).str.replace("*", "", regex=False).str.strip(),
         errors="coerce"
     )
-    return (result.dropna(subset=["日期", "单位净值"])
+    return (result.dropna(subset=["日期", "单位净�?])
                   .sort_values("日期")
                   .reset_index(drop=True))
 
 
 def nav_at(df: pd.DataFrame, date_str: str) -> tuple:
-    """返回不晚于 date_str 的最近一条 (日期字符串, NAV)"""
+    """返回不晚�?date_str 的最近一�?(日期字符�? NAV)"""
     sub = df[df["日期"] <= date_str]
     if sub.empty:
         return None, None
     row = sub.iloc[-1]
-    return row["日期"].strftime("%Y-%m-%d"), row["单位净值"]
+    return row["日期"].strftime("%Y-%m-%d"), row["单位净�?]
 
 
 def compare_total(dfs: dict) -> None:
     print("\n" + "=" * 60)
-    print(f"【总区间涨幅】{START_DATE} → {END_DATE}")
+    print(f"【总区间涨幅】{START_DATE} �?{END_DATE}")
     print("=" * 60)
     summary = []
     for code, name in FUNDS.items():
         df = dfs.get(code)
         if df is None or df.empty:
-            print(f"  {code} 无数据"); continue
-        d0, n0 = df.iloc[0]["日期"].strftime("%Y-%m-%d"), df.iloc[0]["单位净值"]
-        d1, n1 = df.iloc[-1]["日期"].strftime("%Y-%m-%d"), df.iloc[-1]["单位净值"]
+            print(f"  {code} 无数�?); continue
+        d0, n0 = df.iloc[0]["日期"].strftime("%Y-%m-%d"), df.iloc[0]["单位净�?]
+        d1, n1 = df.iloc[-1]["日期"].strftime("%Y-%m-%d"), df.iloc[-1]["单位净�?]
         pct = (n1 - n0) / n0 * 100
         summary.append((code, name, d0, n0, d1, n1, pct))
         print(f"\n  {code}  {name}")
@@ -131,13 +129,12 @@ def compare_total(dfs: dict) -> None:
         diff = a[6] - b[6]
         winner = a[1] if diff > 0 else b[1]
         print(f"\n  {a[0]}：{a[6]:+.2f}%  vs  {b[0]}：{b[6]:+.2f}%")
-        print(f"  差距 {abs(diff):.2f}%  →  【{winner}】表现更好")
+        print(f"  差距 {abs(diff):.2f}%  �? 【{winner}】表现更�?)
     print("=" * 60)
 
 
 def compare_quarterly(dfs: dict) -> None:
-    # 按季度末拆解，多加几个关键节点
-    checkpoints = [
+    # 按季度末拆解，多加几个关键节�?    checkpoints = [
         "2023-06-30",
         "2023-09-30",
         "2023-12-31",
@@ -159,7 +156,7 @@ def compare_quarterly(dfs: dict) -> None:
     for code, name in FUNDS.items():
         df = dfs.get(code)
         if df is None or df.empty:
-            print(f"\n{code} 无数据"); continue
+            print(f"\n{code} 无数�?); continue
         print(f"\n{code}  {name}")
         print(f"  {'区间':<28} {'起始NAV':>8} {'终止NAV':>8} {'涨跌':>10}")
         print(f"  {'-'*58}")
@@ -171,8 +168,8 @@ def compare_quarterly(dfs: dict) -> None:
                 continue
             if prev_nav is not None:
                 pct = (nav - prev_nav) / prev_nav * 100
-                flag = "▲" if pct > 0 else "▼"
-                label = f"{prev_date} → {d}"
+                flag = "�? if pct > 0 else "�?
+                label = f"{prev_date} �?{d}"
                 print(f"  {label:<28} {prev_nav:>8.4f} {nav:>8.4f} {flag}{pct:>+8.2f}%")
             prev_date, prev_nav = d, nav
     print("=" * 60)
@@ -188,7 +185,7 @@ def main():
         df = fetch_nav(code, START_DATE, END_DATE)
         if df is not None and not df.empty:
             dfs[code] = df
-            print(f"  成功，共 {len(df)} 条净值记录")
+            print(f"  成功，共 {len(df)} 条净值记�?)
         else:
             print(f"  失败，无数据")
         time.sleep(random.uniform(1.0, 2.0))

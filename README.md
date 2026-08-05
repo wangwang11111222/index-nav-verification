@@ -6,10 +6,10 @@ A toolkit for validating ETF and fund NAV behavior against benchmark replication
 
 This project provides four independent verification modules for investment research:
 
-1. **Benchmark Replication** â€” Reconstructs a fund's reported benchmark (95% index + 5% deposit rate) from raw data and compares against the fund's reported cumulative return
-2. **NAV Comparison** â€” Scrapes daily NAV from Eastmoney and compares returns across QDII funds with quarterly breakdowns
-3. **NAV Trajectory Check** â€” Validates NAV growth patterns for specific fund pairs
-4. **QDII Stock Ratio Calculator** â€” Computes actual equity exposure by looking through feeder funds to underlying ETFs
+1. **Benchmark Replication** â€?Reconstructs a fund's reported benchmark (95% index + 5% deposit rate) from raw data and compares against the fund's reported cumulative return
+2. **NAV Comparison** â€?Scrapes daily NAV from Eastmoney and compares returns across QDII funds with quarterly breakdowns
+3. **NAV Trajectory Check** â€?Validates NAV growth patterns for specific fund pairs
+4. **QDII Stock Ratio Calculator** â€?Computes actual equity exposure by looking through feeder funds to underlying ETFs
 
 ## Scripts
 
@@ -47,7 +47,7 @@ Calculates actual equity exposure for QDII funds, handling both direct-holding a
 - **Feeder funds** (FOF/feeder holding underlying ETFs): Looks through to underlying ETF, multiplies allocation
 - **Auto-detection**: Identifies feeder funds by zero stock allocation + fund investment gap
 - **Data source**: Eastmoney `fundf10.eastmoney.com` (asset config + holdings)
-- **Output**: `qdii_stock_ratios_20260710.csv` â€” equity exposure by fund and series
+- **Output**: `qdii_stock_ratios_20260710.csv` â€?equity exposure by fund and series
 
 ## Project Structure
 
@@ -74,7 +74,7 @@ index-nav-verification/
 ## Installation
 
 ```bash
-git clone https://github.com/wangwang11111222/index-nav-verification.git
+git clone https://github.com/wangwang11112222/index-nav-verification.git
 cd index-nav-verification
 pip install -r requirements.txt
 ```
