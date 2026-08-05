@@ -2,11 +2,11 @@
 QDII基金实际股票仓位计算工具 v4
 ==============================
 数据来源：天天基金网 fundf10.eastmoney.com/zcpz_{code}.html
-自动识别桥接基金的底层ETF，自动穿透计算实际股票仓位�?
-逻辑�?- direct基金：股票仓�?= zcpz股票%
-- feeder基金�?    持ETF% = 100 - 现金% - 债券%（缺口即基金投资部分�?    实际股票% = 持ETF% × 底层ETF股票%
+自动识别桥接基金的底层ETF，自动穿透计算实际股票仓位?
+逻辑?- direct基金：股票仓?= zcpz股票%
+- feeder基金?    持ETF% = 100 - 现金% - 债券%（缺口即基金投资部分?    实际股票% = 持ETF% × 底层ETF股票%
     拖累% = 现金% + 债券% + 持ETF% × (底层ETF现金% + 底层ETF债券%)
-- 判断是否feeder：zcpz股票%�?且有基金投资缺口
+- 判断是否feeder：zcpz股票%?且有基金投资缺口
 
 底层ETF自动识别：从天天基金基本概况页面抓取"投资标的"ETF代码
 
@@ -21,7 +21,7 @@ from bs4 import BeautifulSoup
 from datetime import date
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 基金清单（只需要填代码、名称、系列，底层ETF自动识别�?# type="auto" 表示自动判断是direct还是feeder
+# 基金清单（只需要填代码、名称、系列，底层ETF自动识别?# type="auto" 表示自动判断是direct还是feeder
 # ──────────────────────────────────────────────────────────────────────────────
 
 FUND_LIST = [
@@ -34,15 +34,15 @@ FUND_LIST = [
     {"code": "159612", "name": "国泰标普500ETF",          "series": "标普500"},
     {"code": "513650", "name": "南方标普500ETF",          "series": "标普500"},
     # 场外LOF（直接持股）
-    {"code": "161125", "name": "易方达标�?00LOF",        "series": "标普500"},
-    # 场外联接（feeder→底层ETF�?    {"code": "050025", "name": "博时标普500ETF联接A",     "series": "标普500",
-     "underlying_etf": "513500"},   # �?博时标普500ETF
+    {"code": "161125", "name": "易方达标?00LOF",        "series": "标普500"},
+    # 场外联接（feeder→底层ETF?    {"code": "050025", "name": "博时标普500ETF联接A",     "series": "标普500",
+     "underlying_etf": "513500"},   # ?博时标普500ETF
     {"code": "013425", "name": "博时标普500ETF联接美元A", "series": "标普500",
-     "underlying_etf": "513500"},   # �?博时标普500ETF
+     "underlying_etf": "513500"},   # ?博时标普500ETF
     {"code": "018064", "name": "华夏标普500ETF联接A",     "series": "标普500",
-     "underlying_etf": "159655"},   # �?华夏标普ETF
+     "underlying_etf": "159655"},   # ?华夏标普ETF
     {"code": "017028", "name": "国泰标普500ETF联接A",     "series": "标普500",
-     "underlying_etf": "159612"},   # �?国泰标普500ETF
+     "underlying_etf": "159612"},   # ?国泰标普500ETF
 
     # ════════════════════════════════════════════════════════
     # 纳斯达克100系列
@@ -54,7 +54,7 @@ FUND_LIST = [
     {"code": "513390", "name": "博时纳指100ETF",          "series": "纳斯达克100"},
     {"code": "159941", "name": "广发纳指ETF",             "series": "纳斯达克100"},
     {"code": "159659", "name": "招商纳斯达克100ETF",      "series": "纳斯达克100"},
-    {"code": "159660", "name": "汇添富纳�?00ETF",        "series": "纳斯达克100"},
+    {"code": "159660", "name": "汇添富纳?00ETF",        "series": "纳斯达克100"},
     {"code": "159696", "name": "易方达纳指ETF",           "series": "纳斯达克100"},
     {"code": "513870", "name": "富国纳指ETF",             "series": "纳斯达克100"},
     {"code": "159632", "name": "华安纳斯达克ETF",         "series": "纳斯达克100"},
@@ -64,26 +64,26 @@ FUND_LIST = [
     {"code": "016452", "name": "南方纳斯达克100指数A",    "series": "纳斯达克100"},
     {"code": "019172", "name": "摩根纳斯达克100指数A",    "series": "纳斯达克100"},
     {"code": "019441", "name": "万家纳斯达克100指数A",    "series": "纳斯达克100"},
-    # 场外联接/LOF桥接（feeder→底层ETF�?    {"code": "161130", "name": "易方达纳斯达�?00LOF",      "series": "纳斯达克100",
-     "underlying_etf": "159696"},   # �?易方达纳指ETF
+    # 场外联接/LOF桥接（feeder→底层ETF?    {"code": "161130", "name": "易方达纳斯达?00LOF",      "series": "纳斯达克100",
+     "underlying_etf": "159696"},   # ?易方达纳指ETF
     {"code": "270042", "name": "广发纳指100ETF联接A",       "series": "纳斯达克100",
-     "underlying_etf": "159941"},   # �?广发纳指ETF
+     "underlying_etf": "159941"},   # ?广发纳指ETF
     {"code": "016055", "name": "博时纳指100联接A",          "series": "纳斯达克100",
-     "underlying_etf": "513390"},   # �?博时纳指100ETF
+     "underlying_etf": "513390"},   # ?博时纳指100ETF
     {"code": "016532", "name": "嘉实纳指100ETF联接A",       "series": "纳斯达克100",
-     "underlying_etf": "159501"},   # �?嘉实纳指ETF
+     "underlying_etf": "159501"},   # ?嘉实纳指ETF
     {"code": "000834", "name": "大成纳斯达克100ETF联接A",   "series": "纳斯达克100",
-     "underlying_etf": "159513"},   # �?大成纳斯达克100ETF
+     "underlying_etf": "159513"},   # ?大成纳斯达克100ETF
     {"code": "019547", "name": "招商纳斯达克100ETF联接A",   "series": "纳斯达克100",
-     "underlying_etf": "159659"},   # �?招商纳斯达克100ETF
+     "underlying_etf": "159659"},   # ?招商纳斯达克100ETF
     {"code": "019524", "name": "华泰柏瑞纳指100ETF联接A",   "series": "纳斯达克100",
-     "underlying_etf": "513110"},   # �?华泰柏瑞纳指100ETF
+     "underlying_etf": "513110"},   # ?华泰柏瑞纳指100ETF
     {"code": "015299", "name": "华夏纳斯达克100ETF联接A",   "series": "纳斯达克100",
-     "underlying_etf": "513300"},   # �?华夏纳斯达克ETF
-    {"code": "018966", "name": "汇添富纳�?00ETF联接A",     "series": "纳斯达克100",
-     "underlying_etf": "159660"},   # �?汇添富纳�?00ETF
+     "underlying_etf": "513300"},   # ?华夏纳斯达克ETF
+    {"code": "018966", "name": "汇添富纳?00ETF联接A",     "series": "纳斯达克100",
+     "underlying_etf": "159660"},   # ?汇添富纳?00ETF
     {"code": "040046", "name": "华安纳斯达克100ETF联接A",   "series": "纳斯达克100",
-     "underlying_etf": "159632"},   # �?华安纳斯达克ETF
+     "underlying_etf": "159632"},   # ?华安纳斯达克ETF
 
     # ════════════════════════════════════════════════════════
     # 标普信息科技系列
@@ -105,7 +105,7 @@ HEADERS = {
 
 def fetch_zcpz(fund_code: str) -> pd.DataFrame:
     """
-    抓取 zcpz 资产配置页面�?    列：报告�?| 股票% | 债券% | 现金% | 净资产(�?
+    抓取 zcpz 资产配置页面?    列：报告?| 股票% | 债券% | 现金% | 净资产(?
     """
     url = f"https://fundf10.eastmoney.com/zcpz_{fund_code}.html"
     try:
@@ -138,18 +138,18 @@ def fetch_zcpz(fund_code: str) -> pd.DataFrame:
             if len(cols) < 4:
                 continue
             records.append({
-                "报告�?:     cols[0],
+                "报告?:     cols[0],
                 "股票%":     p(cols[1]),
                 "债券%":     p(cols[2]),
                 "现金%":     p(cols[3]),
-                "净资产(�?": p(cols[-1]),
+                "净资产(?": p(cols[-1]),
             })
 
         time.sleep(0.5)
         return pd.DataFrame(records)
 
     except Exception as e:
-        print(f"    �?zcpz {fund_code}: {e}")
+        print(f"    ?zcpz {fund_code}: {e}")
         return pd.DataFrame()
 
 
@@ -162,16 +162,16 @@ def period_label(period: str) -> str:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# 主流�?# ──────────────────────────────────────────────────────────────────────────────
+# 主流?# ──────────────────────────────────────────────────────────────────────────────
 
 def main(n_periods: int = 4):
     print(f"\n{'='*65}")
-    print(f"  QDII基金股票实际仓位 | 自动识别桥接基金+穿透计�?)
-    print(f"  最�?{n_periods} 期报�?)
+    print(f"  QDII基金股票实际仓位 | 自动识别桥接基金+穿透计?)
+    print(f"  最?{n_periods} 期报?)
     print(f"{'='*65}\n")
 
-    # Step1: 先确定哪些是feeder，收集所有需要拉取的代码（含底层ETF�?    all_codes = set(f["code"] for f in FUND_LIST)
-    etf_map   = {}  # feeder_code �?underlying_etf_code
+    # Step1: 先确定哪些是feeder，收集所有需要拉取的代码（含底层ETF?    all_codes = set(f["code"] for f in FUND_LIST)
+    etf_map   = {}  # feeder_code ?underlying_etf_code
     fund_types = {}
 
     for fund in FUND_LIST:
@@ -192,10 +192,10 @@ def main(n_periods: int = 4):
         df = fetch_zcpz(code)
         raw_data[code] = df
         if df.empty:
-            print(f"    �?无数�?)
+            print(f"    ?无数?)
         else:
             r = df.iloc[0]
-            print(f"    �?{len(df)}�?| 最�?{r['报告�?]} 股票{r['股票%']}% 债券{r['债券%']}% 现金{r['现金%']}%")
+            print(f"    ?{len(df)}?| 最?{r['报告?]} 股票{r['股票%']}% 债券{r['债券%']}% 现金{r['现金%']}%")
 
     # Step2: 计算实际仓位
     print(f"\n{'='*65}\n  计算实际仓位...\n{'='*65}")
@@ -212,14 +212,14 @@ def main(n_periods: int = 4):
             continue
 
         for _, row in df.head(n_periods).iterrows():
-            period   = row["报告�?]
+            period   = row["报告?]
             ql       = period_label(period)
             stock_pct_raw = row["股票%"]
             bond_pct      = row["债券%"]
             cash_pct      = row["现金%"]
 
             if ftype == "direct":
-                # 股票仓位 = 100 - 现金 - 债券（期�?其他归入股票侧）
+                # 股票仓位 = 100 - 现金 - 债券（期?其他归入股票侧）
                 stock_pct = round(100 - cash_pct - bond_pct, 2)
                 drag_pct  = round(cash_pct + bond_pct, 2)
 
@@ -230,7 +230,7 @@ def main(n_periods: int = 4):
                 etf_df  = raw_data.get(etf_code, pd.DataFrame())
                 etf_row = None
                 if not etf_df.empty:
-                    match   = etf_df[etf_df["报告�?].str[:7] == period[:7]]
+                    match   = etf_df[etf_df["报告?].str[:7] == period[:7]]
                     etf_row = match.iloc[0] if not match.empty else etf_df.iloc[0]
 
                 if etf_row is not None:
@@ -240,12 +240,12 @@ def main(n_periods: int = 4):
                     etf_stock = round(100 - etf_cash - etf_bond, 2)
                     # 实际股票% = 持ETF% × ETF股票%
                     stock_pct = round(feeder_etf_pct * etf_stock / 100, 2)
-                    # 总拖�?= feeder现金 + feeder债券 + 持ETF% × ETF拖累
+                    # 总拖?= feeder现金 + feeder债券 + 持ETF% × ETF拖累
                     drag_pct  = round(
                         cash_pct + bond_pct + feeder_etf_pct * (etf_cash + etf_bond) / 100, 2
                     )
                 else:
-                    print(f"  �?{code} {period} 底层ETF {etf_code} 无数�?)
+                    print(f"  ?{code} {period} 底层ETF {etf_code} 无数?)
                     stock_pct = feeder_etf_pct
                     drag_pct  = round(cash_pct + bond_pct, 2)
 
@@ -254,27 +254,27 @@ def main(n_periods: int = 4):
                 "基金代码":       code,
                 "基金名称":       name,
                 "类型":           ftype,
-                "报告�?:         period,
+                "报告?:         period,
                 "季度标签":       ql,
                 "股票仓位%":      stock_pct,
                 "现金%":          cash_pct,
                 "债券%":          bond_pct,
                 "现金+债券拖累%": drag_pct,
-                "净资产(�?":     row.get("净资产(�?", 0),
+                "净资产(?":     row.get("净资产(?", 0),
             })
 
     if not records:
-        print("�?无数�?)
+        print("?无数?)
         return None
 
     df_all = pd.DataFrame(records).sort_values(["系列", "基金代码", "季度标签"])
     cols   = sorted(df_all["季度标签"].unique())
 
     print(f"\n{'='*65}")
-    print("  各基金股票实际仓�?")
+    print("  各基金股票实际仓?")
     print(f"{'='*65}")
     for series, grp in df_all.groupby("系列"):
-        print(f"\n【{series}�?)
+        print(f"\n【{series}?)
         pivot = grp.pivot_table(
             index=["基金代码", "基金名称", "类型"],
             columns="季度标签", values="股票仓位%", aggfunc="first"
@@ -282,20 +282,20 @@ def main(n_periods: int = 4):
         print(pivot.to_string())
 
     print(f"\n{'='*65}")
-    print("  各系列平均股票仓�?（等权）")
+    print("  各系列平均股票仓?（等权）")
     print(f"{'='*65}")
     avg = df_all.groupby(["系列","季度标签"])["股票仓位%"].mean().round(2).unstack().reindex(columns=cols)
     print(avg.to_string())
 
     print(f"\n{'='*65}")
-    print("  各系列平均现�?债券拖累%")
+    print("  各系列平均现?债券拖累%")
     print(f"{'='*65}")
     drag = df_all.groupby(["系列","季度标签"])["现金+债券拖累%"].mean().round(2).unstack().reindex(columns=cols)
     print(drag.to_string())
 
     out = f"qdii_stock_ratios_{date.today().strftime('%Y%m%d')}.csv"
     df_all.to_csv(out, index=False, encoding="utf-8-sig")
-    print(f"\n�?已保�? {out}")
+    print(f"\n?已保? {out}")
     return df_all
 
 
